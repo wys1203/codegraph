@@ -30,6 +30,10 @@ and adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - C and C++ files with syntax errors are now read by the native engine as well, with the same results as before.
 - Objective-C files with syntax errors are now read by the native engine as well, with the same results as before.
 
+### Security
+
+- Scala parser debug logging now bounds token-list formatting to its fixed-size buffer.
+
 ### Fixes
 
 - Indexing no longer runs out of memory on a file with an extremely long chain of nested calls.

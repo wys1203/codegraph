@@ -965,13 +965,23 @@ static bool scan_impl(void *payload, TSLexer *lexer,
       LOG("entering tree_sitter_scala_external_scanner_scan. ERROR_SENTINEL is valid\n");
     } else {
       char debug_str[1024] = "entering tree_sitter_scala_external_scanner_scan valid symbols: ";
+      size_t debug_len = strlen(debug_str);
       for (unsigned i = 0; i < ERROR_SENTINEL; i++) {
         if (valid_symbols[i]) {
-          strcat(debug_str, token_name[i]);
-          strcat(debug_str, ", ");
+          int written = snprintf(debug_str + debug_len,
+                                 sizeof(debug_str) - debug_len,
+                                 "%s, ", token_name[i]);
+          if (written < 0) {
+            break;
+          }
+          if ((size_t)written >= sizeof(debug_str) - debug_len) {
+            debug_len = sizeof(debug_str) - 1;
+            break;
+          }
+          debug_len += (size_t)written;
         }
       }
-      strcat(debug_str, "\n");
+      snprintf(debug_str + debug_len, sizeof(debug_str) - debug_len, "\n");
       LOG("%s", debug_str);
     }
   }
