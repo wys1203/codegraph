@@ -48,9 +48,14 @@ fn main() {
     // vendored wasm is the tree-sitter/tree-sitter-scala v0.26.2 release asset,
     // and these sources are the same tag's checked-in generated artifacts
     // (#1823 — the previous master@0aca5d0a6f pin truncated an `extends`
-    // clause after a parent with several argument lists):
+    // clause after a parent with several argument lists), with
+    // docs/grammars/tree-sitter-scala.patch applied to scanner.c: its
+    // DEBUG-only valid-symbols log is built with bounded snprintf instead of
+    // strcat (#1). The patch is all inside `#ifdef DEBUG`, which neither this
+    // build nor the wasm (upstream's release asset) defines.
     //   parser.c  9f6d03fa6c63d2d855b6f9e0368046a58568587eefc38b5e38bdb001e8ec68db
-    //   scanner.c daed58e6cf61f5b034adf51029c566141da5fb181540b77c8a28654a26e4ddd7
+    //   scanner.c daed58e6cf61f5b034adf51029c566141da5fb181540b77c8a28654a26e4ddd7 (upstream's)
+    //   scanner.c 7c7c37e536fd8d0683075bb9f8fe2b9887124457093ea743d29a8d126aefec73 (patched)
     // parser.c is ~27 MB — the biggest grammar in the tree; expect a slow cc
     // step on clean builds.
     let mut scala = cc::Build::new();

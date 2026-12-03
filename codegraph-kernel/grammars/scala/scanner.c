@@ -971,18 +971,16 @@ static bool scan_impl(void *payload, TSLexer *lexer,
           int written = snprintf(debug_str + debug_len,
                                  sizeof(debug_str) - debug_len,
                                  "%s, ", token_name[i]);
-          if (written < 0) {
-            break;
-          }
-          if ((size_t)written >= sizeof(debug_str) - debug_len) {
-            debug_len = sizeof(debug_str) - 1;
+          if (written < 0 ||
+              (size_t)written >= sizeof(debug_str) - debug_len) {
             break;
           }
           debug_len += (size_t)written;
         }
       }
-      snprintf(debug_str + debug_len, sizeof(debug_str) - debug_len, "\n");
-      LOG("%s", debug_str);
+      // The newline is outside the buffer so that a truncated list still ends
+      // its line.
+      LOG("%s\n", debug_str);
     }
   }
   #endif

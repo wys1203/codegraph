@@ -1,0 +1,29 @@
+--- a/src/scanner.c
++++ b/src/scanner.c
+@@ -965,14 +965,22 @@
+       LOG("entering tree_sitter_scala_external_scanner_scan. ERROR_SENTINEL is valid\n");
+     } else {
+       char debug_str[1024] = "entering tree_sitter_scala_external_scanner_scan valid symbols: ";
++      size_t debug_len = strlen(debug_str);
+       for (unsigned i = 0; i < ERROR_SENTINEL; i++) {
+         if (valid_symbols[i]) {
+-          strcat(debug_str, token_name[i]);
+-          strcat(debug_str, ", ");
++          int written = snprintf(debug_str + debug_len,
++                                 sizeof(debug_str) - debug_len,
++                                 "%s, ", token_name[i]);
++          if (written < 0 ||
++              (size_t)written >= sizeof(debug_str) - debug_len) {
++            break;
++          }
++          debug_len += (size_t)written;
+         }
+       }
+-      strcat(debug_str, "\n");
+-      LOG("%s", debug_str);
++      // The newline is outside the buffer so that a truncated list still ends
++      // its line.
++      LOG("%s\n", debug_str);
+     }
+   }
+   #endif
